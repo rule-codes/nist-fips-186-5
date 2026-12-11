@@ -62,7 +62,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
         @Test
         func `a hash longer than 256 bits is cut to its leftmost 256`() throws {
-            // Wycheproof test 1 signs SHA-256("123400"); the same digest with bytes appended verifies the same.
             let key = try PublicKey(x: Self.x, y: Self.y)
             let test = try #require(Wycheproof.tests.first)
             let signature = try Signature(rawRepresentation: hex(test.signature))

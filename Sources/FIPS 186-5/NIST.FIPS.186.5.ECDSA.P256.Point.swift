@@ -1,8 +1,6 @@
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
-    /// A point of P-256 in Jacobian coordinates `(X, Y, Z)`, standing for `(X/Z^2, Y/Z^3)`, with every coordinate
-    /// in Montgomery form modulo p. `Z = 0` is the point at infinity.
-    struct Point: Sendable, Hashable {
+    @usableFromInline struct Point: Sendable, Hashable {
         var x: Limbs
         var y: Limbs
         var z: Limbs
@@ -15,20 +13,16 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
 
     static let infinity = Self(x: field.one, y: field.one, z: .zero)
 
-    /// The base point G (SP 800-186, section 3.2.1.3).
     static let generator = Self(
         x: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0x79e7_30d4_18a9_143c, 0x75ba_95fc_5fed_b601, 0x79fb_732b_7762_2510, 0x1890_5f76_a537_55c6),
         y: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xddf2_5357_ce95_560a, 0x8b4a_b8e4_ba19_e45c, 0xd2e8_8688_dd21_f325, 0x8571_ff18_2588_5d85),
         z: field.one
     )
 
-    /// The curve coefficient b, in Montgomery form.
     static let b = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xd89c_df62_29c4_bddf, 0xacf0_05cd_7884_3090, 0xe5a2_20ab_f721_2ed6, 0xdc30_061d_0487_4834)
 
     var isInfinity: Bool { z.isZero }
 
-    /// The affine point `(x, y)`, given in standard form, when both are less than p and it satisfies
-    /// `y^2 = x^3 - 3x + b`.
     init?(x: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, y: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) {
         let f = Self.field
         guard x.isLess(than: f.m), y.isLess(than: f.m) else { return nil }
@@ -40,7 +34,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
         self.init(x: mx, y: my, z: f.one)
     }
 
-    /// `2P` (dbl-2001-b, for a = -3).
     func doubled() -> Self {
         guard !isInfinity else { return self }
         let f = Self.field
@@ -63,7 +56,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
         return Self(x: x3, y: y3, z: z3)
     }
 
-    /// `P + Q` (add-1998-cmo-2), doubling when the points are equal and giving infinity when they are opposite.
     func adding(_ other: Self) -> Self {
         if isInfinity { return other }
         if other.isInfinity { return self }
@@ -88,7 +80,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
         return Self(x: x3, y: y3, z: z3)
     }
 
-    /// The affine x coordinate in standard form; the point must not be infinity.
     var affineX: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let f = Self.field
         let inverse = f.invert(z)

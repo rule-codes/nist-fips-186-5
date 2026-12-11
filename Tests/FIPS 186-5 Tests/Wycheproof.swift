@@ -1,7 +1,5 @@
 import Testing
 
-/// Wycheproof `ecdsa_secp256r1_sha256_p1363_test.json` (github.com/C2SP/wycheproof, testvectors_v1),
-/// 262 tests: ECDSA over P-256 with SHA-256, signatures as `r || s`.
 enum Wycheproof {
 
     struct Test: Sendable, CustomTestStringConvertible {

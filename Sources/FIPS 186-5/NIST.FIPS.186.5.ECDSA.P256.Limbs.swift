@@ -1,7 +1,6 @@
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
-    /// A 256-bit unsigned integer in four 64-bit limbs, the least significant first.
-    struct Limbs: Sendable, Hashable {
+    @usableFromInline struct Limbs: Sendable, Hashable {
         var l0: UInt64
         var l1: UInt64
         var l2: UInt64
@@ -14,7 +13,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             self.l3 = l3
         }
 
-        /// The integer whose 32 big-endian bytes are `bytes`.
         init(bigEndian bytes: [UInt8]) {
             precondition(bytes.count == 32)
             func word(_ index: Int) -> UInt64 {
@@ -54,12 +52,10 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
     var isZero: Bool { l0 | l1 | l2 | l3 == 0 }
 
-    /// Bit `index`, counted from the least significant.
     func bit(_ index: Int) -> Bool {
         self[index / 64] >> UInt64(index % 64) & 1 == 1
     }
 
-    /// Whether `self` is less than `other`.
     func isLess(than other: Self) -> Bool {
         for index in stride(from: 3, through: 0, by: -1) where self[index] != other[index] {
             return self[index] < other[index]
@@ -67,11 +63,10 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         return false
     }
 
-    /// `self + other` modulo 2^256, and whether it carried out.
     func adding(_ other: Self) -> (sum: Self, carry: Bool) {
         var sum = Self.zero
         var carry = false
-        (0..<4).forEach { index in
+        for index in 0..<4 {
             let (partial, first) = self[index].addingReportingOverflow(other[index])
             let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
             sum[index] = total
@@ -80,11 +75,10 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         return (sum, carry)
     }
 
-    /// `self - other` modulo 2^256, and whether it borrowed.
     func subtracting(_ other: Self) -> (difference: Self, borrow: Bool) {
         var difference = Self.zero
         var borrow = false
-        (0..<4).forEach { index in
+        for index in 0..<4 {
             let (partial, first) = self[index].subtractingReportingOverflow(other[index])
             let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
             difference[index] = total
@@ -96,7 +90,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
-    /// `a * b + c + d` as two words; it never overflows 128 bits.
     static func multiplyAdd(_ a: UInt64, _ b: UInt64, _ c: UInt64, _ d: UInt64) -> (high: UInt64, low: UInt64) {
         let product = a.multipliedFullWidth(by: b)
         let (low, first) = product.low.addingReportingOverflow(c)

@@ -1,28 +1,21 @@
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
-    /// Arithmetic modulo an odd 256-bit modulus, on residues in Montgomery form `a·R mod m` with `R = 2^256`.
     struct Modulus: Sendable {
 
-        /// The modulus `m`.
         let m: Limbs
 
-        /// `-m^-1 mod 2^64`.
         let inverse: UInt64
 
-        /// `R^2 mod m`, which takes a residue into Montgomery form.
         let r2: Limbs
 
-        /// `R mod m`: one in Montgomery form.
         let one: Limbs
 
-        /// `m - 2`, the exponent that inverts by Fermat's little theorem.
         let exponent: Limbs
     }
 }
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
 
-    /// The field prime p of P-256.
     static let field = Self(
         m: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xffff_ffff_ffff_ffff, 0x0000_0000_ffff_ffff, 0x0000_0000_0000_0000, 0xffff_ffff_0000_0001),
         inverse: 0x1,
@@ -31,7 +24,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         exponent: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xffff_ffff_ffff_fffd, 0x0000_0000_ffff_ffff, 0x0000_0000_0000_0000, 0xffff_ffff_0000_0001)
     )
 
-    /// The order n of P-256's base point.
     static let order = Self(
         m: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xf3b9_cac2_fc63_2551, 0xbce6_faad_a717_9e84, 0xffff_ffff_ffff_ffff, 0xffff_ffff_0000_0000),
         inverse: 0xccd1_c8aa_ee00_bc4f,
@@ -40,7 +32,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         exponent: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0xf3b9_cac2_fc63_254f, 0xbce6_faad_a717_9e84, 0xffff_ffff_ffff_ffff, 0xffff_ffff_0000_0000)
     )
 
-    /// `a·b·R^-1 mod m` (Montgomery multiplication, coarsely integrated operand scanning), for `a·b < m·R`.
     func multiply(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, _ b: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         var t0: UInt64 = 0
         var t1: UInt64 = 0
@@ -50,7 +41,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         var t5: UInt64 = 0
         var carry: UInt64 = 0
         var overflow = false
-        (0..<4).forEach { index in
+        for index in 0..<4 {
             let word = b[index]
             (carry, t0) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l0, word, t0, 0)
             (carry, t1) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l1, word, t1, carry)
@@ -74,7 +65,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         return result
     }
 
-    /// `a + b mod m`, for `a, b < m`.
     func add(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, _ b: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let (sum, carry) = a.adding(b)
         if carry || !sum.isLess(than: m) {
@@ -83,23 +73,19 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         return sum
     }
 
-    /// `a - b mod m`, for `a, b < m`.
     func subtract(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, _ b: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let (difference, borrow) = a.subtracting(b)
         return borrow ? difference.adding(m).sum : difference
     }
 
-    /// `a` in Montgomery form, for `a < m`.
     func montgomery(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         multiply(a, r2)
     }
 
-    /// The residue whose Montgomery form is `a`.
     func standard(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         multiply(a, NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(1, 0, 0, 0))
     }
 
-    /// The inverse of `a`, both in Montgomery form: `a^(m-2)`. Zero gives zero.
     func invert(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         var result = one
         for index in stride(from: 255, through: 0, by: -1) {
