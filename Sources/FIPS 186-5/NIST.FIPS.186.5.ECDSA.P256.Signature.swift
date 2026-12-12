@@ -24,6 +24,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Signature {
     public var rawRepresentation: [UInt8] { r + s }
 
     private static func component(_ bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) -> [UInt8] {
+        guard bytes.count != 32 else { return bytes }
         let significant = bytes.drop { $0 == 0 }
         guard significant.count <= 32 else { throw .signatureLength(significant.count) }
         return [UInt8](repeating: 0, count: 32 - significant.count) + significant
