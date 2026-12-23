@@ -1,5 +1,5 @@
-public import NIST_FIPS
+public import NIST_FIPS_186
 
 extension NIST.FIPS {
-    @frozen public enum `186-5` {}
+    public typealias `186-5` = `186`
 }
